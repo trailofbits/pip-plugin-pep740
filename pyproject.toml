@@ -42,9 +42,9 @@ dev = ["pip-plugin-pep740[doc,test,lint]", "twine", "build"]
 
 [project.urls]
 Homepage = "https://pypi.org/project/pip-plugin-pep740"
-Documentation = "https://facutuesca.github.io/pip-plugin-pep740/"
-Issues = "https://github.com/facutuesca/pip-plugin-pep740/issues"
-Source = "https://github.com/facutuesca/pip-plugin-pep740"
+Documentation = "https://trailofbits.github.io/pip-plugin-pep740/"
+Issues = "https://github.com/trailofbits/pip-plugin-pep740/issues"
+Source = "https://github.com/trailofbits/pip-plugin-pep740"
 
 [tool.coverage.run]
 # don't attempt code coverage for the CLI entrypoints
