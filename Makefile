@@ -52,7 +52,7 @@ lint: $(VENV)/pyvenv.cfg
 	. $(VENV_BIN)/activate && \
 		ruff format --check && \
 		ruff check && \
-		mypy
+		ty check
 	. $(VENV_BIN)/activate && \
 		interrogate -c pyproject.toml .
 
