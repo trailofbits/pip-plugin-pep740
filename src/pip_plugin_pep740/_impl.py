@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+from http import HTTPStatus
 from json import JSONDecodeError
 
-import requests
 import rfc3986
+import urllib3
 from packaging.utils import parse_sdist_filename, parse_wheel_filename
 from pydantic import ValidationError
 from pypi_attestations import (
@@ -14,6 +15,14 @@ from pypi_attestations import (
     Provenance,
 )
 from rfc3986 import builder
+
+
+def _get(url: str, accept: str) -> urllib3.response.BaseHTTPResponse:
+    response = urllib3.request("GET", url, headers={"Accept": accept}, timeout=5)
+    if response.status >= HTTPStatus.BAD_REQUEST:
+        msg = f"HTTP {response.status} for {url}"
+        raise urllib3.exceptions.HTTPError(msg)
+    return response
 
 
 def _get_provenance_url(filename: str, index_host: str) -> str | None:
@@ -33,13 +42,8 @@ def _get_provenance_url(filename: str, index_host: str) -> str | None:
         .geturl()
     )
     try:
-        r = requests.get(
-            url=simple_index_package_url,
-            headers={"Accept": "application/vnd.pypi.simple.v1+json"},
-            timeout=5,
-        )
-        r.raise_for_status()
-    except requests.RequestException as e:
+        r = _get(simple_index_package_url, "application/vnd.pypi.simple.v1+json")
+    except urllib3.exceptions.HTTPError as e:
         msg = f"Error accessing PyPI simple API: {e}"
         raise ValueError(msg) from e
 
@@ -75,13 +79,8 @@ def _get_provenance(filename: str, url: str) -> Provenance | None:
         # Can't verify artifacts uploaded without attestations
         return None
     try:
-        r = requests.get(
-            url=provenance_url,
-            headers={"Accept": "application/vnd.pypi.integrity.v1+json"},
-            timeout=5,
-        )
-        r.raise_for_status()
-    except requests.RequestException as e:
+        r = _get(provenance_url, "application/vnd.pypi.integrity.v1+json")
+    except urllib3.exceptions.HTTPError as e:
         msg = f"Error downloading provenance file: {e}"
         raise ValueError(msg) from e
 
